@@ -1,12 +1,12 @@
 #include <stdio.h>
 #include "terminal.h"
-
 #include "field.h"
 #include "piece.h"
-#include "tetris.h"
+
 
 int main (void) {
    // turnOnRaw();
+    srand(unsigned int (time(NULL)));
     game_t currentGame;
     fieldInit(&currentGame);
     for (int py=0;py< PIECENETSIZE; py++) {
