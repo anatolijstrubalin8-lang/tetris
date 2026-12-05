@@ -6,12 +6,22 @@
 #include "render.h"
 
 #define TICK_MS 16
-#define DROP_MS 500
+#define BASE_DROP_MS 500
+#define MIN_DROP_MS 100
+#define DROP_STEP_MS 40
 
 static long timespecDiffMs(struct timespec *a, struct timespec *b) {
     long secDiff = a->tv_sec - b->tv_sec;
     long nsecDiff = a->tv_nsec - b->tv_nsec;
     return secDiff * 1000 + nsecDiff / 1000000;
+}
+
+static long getDropIntervalMs(long score) {
+    long interval = BASE_DROP_MS - (score / 100) * DROP_STEP_MS;
+    if (interval < MIN_DROP_MS) {
+        return MIN_DROP_MS;
+    }
+    return interval;
 }
 
 static void handleKey(game_t *game, int key) {
@@ -30,6 +40,9 @@ static void handleKey(game_t *game, int key) {
             break;
         case ' ':
             gameHardDrop(game);
+            break;
+        case 'c':
+            gameHoldPiece(game);
             break;
         default:
             break;
@@ -57,7 +70,8 @@ int main(void) {
         }
 
         clock_gettime(CLOCK_MONOTONIC, &now);
-        if (!game.gameEnd && timespecDiffMs(&now, &lastTick) >= DROP_MS) {
+        long dropInterval = getDropIntervalMs(game.score);
+        if (!game.gameEnd && timespecDiffMs(&now, &lastTick) >= dropInterval) {
             gameTick(&game);
             lastTick = now;
         }
