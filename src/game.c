@@ -29,3 +29,33 @@ int tryMove (game_t * game, int dx, int dy, int drotation) {
     }
     return 1;
 }
+
+static void lockAndSpawnNext(game_t *game) {
+    pieceFixation(game);
+    int lines = clearFullLines(game);
+    if (lines > 0) {
+        game->score += lines * 100;
+    }
+    randomSpawn(game);
+    if (checkCollision(game, &game->currentPiece)) {
+        game->gameEnd = 1;
+    }
+}
+
+void gameTick(game_t *game) {
+    if (game->gameEnd) {
+        return;
+    }
+    if (!tryMove(game, 0, 1, 0)) {
+        lockAndSpawnNext(game);
+    }
+}
+
+void gameHardDrop(game_t *game) {
+    if (game->gameEnd) {
+        return;
+    }
+    while (tryMove(game, 0, 1, 0)) {
+    }
+    lockAndSpawnNext(game);
+}

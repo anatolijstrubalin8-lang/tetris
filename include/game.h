@@ -7,6 +7,9 @@ void gameStart(game_t * game);
 
 int tryMove (game_t * game, int dx, int dy, int drotation);
 
+void gameTick(game_t *game);
+
+void gameHardDrop(game_t *game);
 
 
 
